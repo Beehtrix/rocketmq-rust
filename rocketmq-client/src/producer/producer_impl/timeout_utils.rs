@@ -27,8 +27,10 @@ use tokio::time::timeout;
 
 /// Applies a timeout to a future operation.
 ///
-/// This function wraps a future with a timeout, returning a `TimeoutError` if the
-/// operation does not complete within the specified duration.
+/// The elapsed timeout is mapped to [`ClientError::timeout`] with the operation name
+/// `async operation` and `duration` in milliseconds, so the returned error carries
+/// `rocketmq_error::CORE_OPERATION_TIMED_OUT`. The inner future's own error is returned
+/// unchanged. There is no `TimeoutError` type on this path.
 ///
 /// # Arguments
 ///
@@ -37,22 +39,29 @@ use tokio::time::timeout;
 ///
 /// # Returns
 ///
-/// * `ClientResult<T>` - The result of the operation or a timeout error
+/// * `ClientResult<T>` - The future's value, its error, or the mapped timeout error
+///
+/// # Errors
+///
+/// Returns [`ClientError`] when `future` does not finish within `duration`, or when `future`
+/// itself fails.
 ///
 /// # Example
 ///
+/// `rocketmq_client_rust::producer` is a private module, so this example uses the in-crate path
+/// and cannot be published as a doctest:
+///
 /// ```ignore
+/// use crate::producer::producer_impl::timeout_utils::with_timeout;
 /// use crate::ClientResult;
 /// use std::time::Duration;
 ///
 /// async fn send_message() -> ClientResult<String> {
-///     // Simulate work
 ///     tokio::time::sleep(Duration::from_millis(100)).await;
 ///     Ok("Message sent".to_string())
 /// }
 ///
 /// # async fn example() -> ClientResult<()> {
-/// use rocketmq_client_rust::with_timeout;
 /// let result: ClientResult<String> = with_timeout(Duration::from_secs(1), send_message()).await;
 /// assert!(result.is_ok());
 /// # Ok(())

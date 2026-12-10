@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **docs(client):** Describe the `ClientError` returned by `with_timeout`: the elapsed timeout is mapped to `ClientError::timeout` with `CORE_OPERATION_TIMED_OUT`, the inner error is passed through, and the example uses an in-crate path instead of the unavailable crate-root import ([#14055](https://github.com/mxsm/rocketmq-rust/issues/14055)).
 - **docs(sre):** Document the operation-owner cancellation and shutdown settlement checks that `ChangeExecutor::ready` runs before the PostgreSQL journal and Agent capability probes ([#14057](https://github.com/mxsm/rocketmq-rust/issues/14057)).
 - **docs(store-local):** Document that `TimerPayloadPartitionManifest::load` skips undecodable manifest copies, falls back to an empty manifest when no copy decodes, and fails on a partition key mismatch or a read error other than `NotFound` ([#14037](https://github.com/mxsm/rocketmq-rust/issues/14037)).
 - **docs(controller):** Document the whole-microsecond precision and the completed-timeline error of `FailoverTimeline::record_elapsed` ([#14038](https://github.com/mxsm/rocketmq-rust/issues/14038)).
